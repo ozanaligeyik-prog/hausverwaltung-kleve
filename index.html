@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15594A">
+<title>Zimmer frei — Kleve</title>
+<style>
+:root{
+  --ink:#161A1C; --slate:#5B6670; --mute:#8B949B;
+  --paper:#F0F1EE; --card:#FFFFFF; --line:#D7DAD4; --line-soft:#E6E8E3;
+  --green:#15594A; --green-ink:#0D3A30; --ok-bg:#DCE9E3;
+  --amber:#8C5A12; --amber-bg:#F6E9D2; --red:#8E2C22;
+  --r:7px; --maxw:720px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ink:#EDEFEA; --slate:#A8B0B4; --mute:#7D868B;
+    --paper:#15181A; --card:#1E2224; --line:#333A3D; --line-soft:#2A2F32;
+    --green:#5FBFA5; --green-ink:#A6DCCB; --ok-bg:#1F3A33;
+    --amber:#E0B162; --amber-bg:#3A2F1C; --red:#E79287;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 16px 56px}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-0.02em;line-height:1.2}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--slate)}
+.small{font-size:13px}
+.tiny{font-size:12px;color:var(--mute)}
+
+header{border-bottom:1px solid var(--line-soft);background:var(--paper);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:10px;min-height:56px;max-width:var(--maxw);margin:0 auto;padding:0 16px}
+.bar h1{font-size:18px;flex:1}
+.langbtn{
+  appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:var(--r);height:34px;padding:0 11px;font-size:13px;font-weight:600;cursor:pointer
+}
+
+.lede{margin:22px 0 4px}
+.lede h2{font-size:24px}
+.lede p{margin:8px 0 0;color:var(--slate);max-width:52ch}
+
+.card{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);padding:14px;margin-top:12px}
+.cover{aspect-ratio:16/10;background:var(--line-soft);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.shots figure{margin:0;aspect-ratio:4/3;background:var(--line-soft);border-radius:5px;overflow:hidden}
+.shots img{width:100%;height:100%;object-fit:cover;display:block}
+
+.head{display:flex;gap:12px;align-items:flex-start}
+.tag{
+  flex:none;width:46px;height:46px;border:1.5px solid var(--green);border-radius:5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:700;font-size:17px;color:var(--green);letter-spacing:-0.03em
+}
+.tag.soon{border-color:var(--amber);color:var(--amber)}
+.tag small{font-size:9px;font-weight:600;color:var(--slate);margin-top:-2px}
+.grow{flex:1;min-width:0}
+.facts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:5px}
+.pill{display:inline-flex;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--ok-bg);color:var(--green-ink)}
+.pill.soon{background:var(--amber-bg);color:var(--amber)}
+
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 5px;color:var(--slate)}
+input,textarea{
+  width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:var(--r);padding:10px 11px
+}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.btn{
+  appearance:none;width:100%;border:0;border-radius:var(--r);background:var(--green);color:#fff;
+  font:inherit;font-size:16px;font-weight:600;padding:13px;cursor:pointer;margin-top:16px
+}
+@media (prefers-color-scheme: dark){ .btn{color:#0C1613} }
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none}
+.scrim.open{display:block}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--paper);
+  border-radius:14px 14px 0 0;max-height:92vh;overflow-y:auto;display:none;
+  padding:0 16px calc(28px + env(safe-area-inset-bottom));max-width:var(--maxw);margin:0 auto
+}
+.sheet.open{display:block}
+.sheet-bar{
+  position:sticky;top:0;background:var(--paper);padding:14px 0 10px;display:flex;
+  align-items:center;gap:10px;border-bottom:1px solid var(--line-soft)
+}
+.sheet-bar h2{flex:1;font-size:19px}
+@media (min-width:560px){
+  .sheet{border-radius:14px;bottom:auto;top:50%;transform:translateY(-50%);left:50%;
+         margin-left:0;width:min(520px,calc(100vw - 32px));right:auto}
+  .sheet.open{left:50%;margin-left:calc(min(520px,100vw - 32px) / -2)}
+}
+.state{text-align:center;padding:48px 16px;color:var(--slate)}
+.err{color:var(--red)}
+.ok{color:var(--green)}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line-soft);color:var(--mute);font-size:12px}
+footer a{color:var(--slate);text-decoration:underline;cursor:pointer}
+.legal{margin-top:20px;line-height:1.6}
+.legal h2{font-size:22px;margin-bottom:14px}
+.legal h3{font-size:16px;margin:22px 0 6px}
+.legal p{margin:0 0 10px;color:var(--slate);max-width:62ch}
+.legal ul{margin:0 0 10px 18px;padding:0;color:var(--slate);max-width:62ch}
+.legal li{margin:0 0 5px}
+.legal .back{margin-top:24px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <h1 id="brand">Zimmer frei</h1>
+    <button class="langbtn" id="lang" type="button">EN</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="lede">
+    <h2 id="lede-h"></h2>
+    <p id="lede-p"></p>
+  </div>
+  <div id="list"><div class="state" id="state">…</div></div>
+  <footer><span id="foot"></span> · <a id="legal-link"></a></footer>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL = "https://usoiieapwnqpvzacubls.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fkA7uA2PtbT1_MiwuO5R_Q_y9ws5Aui";
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const S = {
+  de: {
+    brand: "Zimmer frei",
+    ledeH: "WG-Zimmer in Kleve",
+    ledeP: "Möblierte Zimmer in gepflegten Häusern, überwiegend für Studierende und Berufstätige. Hier stehen die Zimmer, die frei sind oder demnächst frei werden.",
+    none: "Zurzeit ist kein Zimmer frei. Schreiben Sie uns trotzdem — Sie kommen auf die Warteliste.",
+    waitlist: "Auf die Warteliste",
+    freeNow: "Sofort frei", freeFrom: "Frei ab",
+    room: "Zimmer", perMonth: "/Monat", sqm: "m²", warm: "warm",
+    ask: "Zimmer anfragen",
+    reqFor: "Anfrage",
+    yourName: "Ihr Name", email: "E-Mail", phone: "Telefon (optional)",
+    moveIn: "Einzug gewünscht ab", about: "Kurz zu Ihnen",
+    aboutHint: "Studium oder Arbeit, wie lange Sie bleiben möchten.",
+    send: "Anfrage senden", sending: "Wird gesendet…",
+    sent: "Danke! Ihre Anfrage ist angekommen. Wir melden uns per E-Mail.",
+    needName: "Bitte Name und E-Mail angeben.",
+    failed: "Das hat nicht geklappt. Bitte später noch einmal.",
+    close: "Schließen", loading: "Lädt…",
+    foot: "Angaben ohne Gewähr. Keine Maklergebühr."
+  },
+  en: {
+    brand: "Rooms to let",
+    ledeH: "Shared-flat rooms in Kleve",
+    ledeP: "Furnished rooms in well-kept houses, mostly for students and working professionals. These are the rooms that are free or coming free soon.",
+    none: "No room is free right now. Write anyway — you go on the waiting list.",
+    waitlist: "Join the waiting list",
+    freeNow: "Free now", freeFrom: "Free from",
+    room: "Room", perMonth: "/month", sqm: "m²", warm: "incl. bills",
+    ask: "Ask about this room",
+    reqFor: "Request",
+    yourName: "Your name", email: "Email", phone: "Phone (optional)",
+    moveIn: "Wanted from", about: "A little about you",
+    aboutHint: "Student or working, how long you would like to stay.",
+    send: "Send request", sending: "Sending…",
+    sent: "Thank you. Your request has arrived — we will reply by email.",
+    needName: "Please give a name and an email address.",
+    failed: "That did not work. Please try again later.",
+    close: "Close", loading: "Loading…",
+    foot: "All details without guarantee. No agency fee."
+  }
+};
+
+let lang = (localStorage.getItem("listing.lang") === "en") ? "en" : "de";
+const t = (k) => S[lang][k];
+const locale = () => (lang === "de" ? "de-DE" : "en-GB");
+
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+
+function photoUrl(path){
+  return `${SUPABASE_URL}/storage/v1/object/public/room-photos/${path}`;
+}
+function fmtDate(s){
+  if (!s) return "—";
+  const d = new Date(s + "T12:00:00");
+  if (isNaN(d)) return "—";
+  return d.toLocaleDateString(locale(), { day: "2-digit", month: "long", year: "numeric" });
+}
+function money(v){
+  if (v == null) return null;
+  return Number(v).toLocaleString(locale(), { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+}
+function isFreeNow(row){
+  if (row.status === "free") return true;
+  if (!row.available_from) return false;
+  return new Date(row.available_from + "T12:00:00") <= new Date();
+}
+
+
+const LEGAL = {
+  de: {
+    link: "Datenschutz und Impressum",
+    back: "Zurück zu den Zimmern",
+    title: "Datenschutzerklärung und Impressum",
+    body: [
+      ["h3","Impressum"],
+      ["p","Verantwortlich für diese Seite und die App „Hausverwaltung“:"],
+      ["ul",["Ali Geyik","Emmericher Str. 250","47533 Kleve","E-Mail: ozanaligeyik@gmail.com"]],
+      ["h3","Verantwortlicher im Sinne der DSGVO"],
+      ["p","Verantwortlich für die Verarbeitung personenbezogener Daten ist die oben genannte Person."],
+      ["h3","Welche Daten wir verarbeiten"],
+      ["p","Mieterinnen und Mieter: Name, E-Mail-Adresse, zugeordnetes Haus, Bestätigungen zu Mülltonnen und Putzplan sowie, wenn Benachrichtigungen aktiviert sind, ein Gerätekennzeichen für Push-Nachrichten."],
+      ["p","Zimmeranfragen über diese Seite: Name, E-Mail-Adresse, Telefonnummer (freiwillig), gewünschter Einzugstermin und Ihre Nachricht."],
+      ["h3","Wozu und auf welcher Rechtsgrundlage"],
+      ["ul",[
+        "Verwaltung der Wohngemeinschaften (Zimmerbelegung, Mülltermine, Putzplan) — Art. 6 Abs. 1 lit. b DSGVO, Durchführung des Mietverhältnisses.",
+        "Beantwortung von Zimmeranfragen — Art. 6 Abs. 1 lit. b DSGVO, vorvertragliche Maßnahmen.",
+        "Push-Benachrichtigungen zu Mülltonnen — Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse an einem geordneten Hausbetrieb. Sie können sie jederzeit in den Telefoneinstellungen abschalten."
+      ]],
+      ["h3","Wer die Daten noch verarbeitet"],
+      ["p","Wir setzen Dienstleister ein, die ausschließlich weisungsgebunden für uns tätig sind (Auftragsverarbeitung nach Art. 28 DSGVO):"],
+      ["ul",[
+        "Supabase — Datenbank und Anmeldung. Serverstandort Frankfurt am Main, Deutschland.",
+        "Brevo — Versand der Anmelde-E-Mails.",
+        "Expo — Zustellung der Push-Benachrichtigungen."
+      ]],
+      ["p","Eine Weitergabe zu Werbezwecken findet nicht statt. Es erfolgt keine Profilbildung und keine automatisierte Entscheidungsfindung."],
+      ["h3","Wie lange wir speichern"],
+      ["ul",[
+        "Mieterdaten: für die Dauer des Mietverhältnisses, danach bis zum Ablauf gesetzlicher Aufbewahrungsfristen.",
+        "Zimmeranfragen: sechs Monate nach Eingang, danach automatische Löschung.",
+        "Müll- und Putzeinträge: bleiben als Eintrag bestehen, nach einer Kontolöschung jedoch ohne Namen."
+      ]],
+      ["h3","Ihre Rechte"],
+      ["p","Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Wenden Sie sich dafür an die oben genannte E-Mail-Adresse."],
+      ["p","In der App können Sie Ihr Konto jederzeit selbst löschen: Mehr → Konto löschen."],
+      ["p","Sie können sich außerdem bei einer Aufsichtsbehörde beschweren, zuständig ist die Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen."],
+      ["h3","Diese Webseite"],
+      ["p","Diese Seite setzt keine Cookies und verwendet keine Analyse- oder Werbedienste. Im Browser wird lediglich Ihre Sprachauswahl lokal gespeichert."]
+    ]
+  },
+  en: {
+    link: "Privacy and legal notice",
+    back: "Back to the rooms",
+    title: "Privacy policy and legal notice",
+    body: [
+      ["h3","Legal notice"],
+      ["p","Responsible for this site and the Hausverwaltung app:"],
+      ["ul",["Ali Geyik","Emmericher Str. 250","47533 Kleve","Email: ozanaligeyik@gmail.com"]],
+      ["h3","Controller under the GDPR"],
+      ["p","The person named above is the controller for the processing of personal data."],
+      ["h3","What we process"],
+      ["p","Tenants: name, email address, the building you belong to, your confirmations for bins and cleaning, and — if you turn notifications on — a device token for push messages."],
+      ["p","Room enquiries through this site: name, email address, phone number (optional), wanted move-in date and your message."],
+      ["h3","Why, and on what legal basis"],
+      ["ul",[
+        "Running the shared flats (room occupancy, bin dates, cleaning rota) — Art. 6(1)(b) GDPR, performance of the tenancy.",
+        "Answering room enquiries — Art. 6(1)(b) GDPR, steps before a contract.",
+        "Push reminders about bins — Art. 6(1)(f) GDPR, legitimate interest in an orderly household. You can switch them off in your phone settings at any time."
+      ]],
+      ["h3","Who else processes the data"],
+      ["p","We use service providers who act only on our instructions (processors under Art. 28 GDPR):"],
+      ["ul",[
+        "Supabase — database and sign-in. Servers in Frankfurt am Main, Germany.",
+        "Brevo — delivery of sign-in emails.",
+        "Expo — delivery of push notifications."
+      ]],
+      ["p","Nothing is passed on for advertising. There is no profiling and no automated decision-making."],
+      ["h3","How long we keep it"],
+      ["ul",[
+        "Tenant data: for the duration of the tenancy, then until statutory retention periods end.",
+        "Room enquiries: six months after they arrive, then deleted automatically.",
+        "Bin and cleaning records: the entries remain, but without your name once you delete your account."
+      ]],
+      ["h3","Your rights"],
+      ["p","You have the right to access, rectification, erasure, restriction of processing, data portability and objection. Write to the email address above."],
+      ["p","In the app you can delete your account yourself at any time: More → Delete account."],
+      ["p","You may also complain to a supervisory authority; the competent one is the Data Protection Commissioner of North Rhine-Westphalia."],
+      ["h3","This website"],
+      ["p","This site sets no cookies and uses no analytics or advertising services. Only your language choice is stored locally in your browser."]
+    ]
+  }
+};
+
+function renderLegal(){
+  const L = LEGAL[lang];
+  const list = $("#list");
+  list.replaceChildren();
+  const box = el("div","legal");
+  box.appendChild(el("h2", null, L.title));
+  for (const [tag, content] of L.body){
+    if (tag === "ul"){
+      const ul = el("ul");
+      for (const li of content) ul.appendChild(el("li", null, li));
+      box.appendChild(ul);
+    } else {
+      box.appendChild(el(tag, null, content));
+    }
+  }
+  const back = el("button","btn ghost back", L.back);
+  back.type = "button";
+  back.onclick = () => { history.replaceState(null,"",location.pathname); showLegal = false; paint(); load(); };
+  box.appendChild(back);
+  list.appendChild(box);
+  $("#lede-h").textContent = "";
+  $("#lede-p").textContent = "";
+  window.scrollTo(0,0);
+}
+
+let rooms = [];
+let showLegal = location.hash === '#datenschutz' || location.hash === '#privacy';
+
+async function load(){
+  if (showLegal){ renderLegal(); return; }
+  const { data, error } = await supabase
+    .from("public_listings")
+    .select("*");
+
+  const list = $("#list");
+  list.replaceChildren();
+
+  if (error){
+    list.appendChild(el("div", "state err", t("failed")));
+    return;
+  }
+
+  rooms = (data ?? []).sort((a, b) => {
+    const x = isFreeNow(a) ? "0000-00-00" : (a.available_from ?? "9999");
+    const y = isFreeNow(b) ? "0000-00-00" : (b.available_from ?? "9999");
+    return x.localeCompare(y);
+  });
+
+  if (!rooms.length){
+    const box = el("div", "card");
+    box.appendChild(el("p", "muted", t("none")));
+    const b = el("button", "btn ghost", t("waitlist"));
+    b.type = "button";
+    b.onclick = () => openForm(null);
+    box.appendChild(b);
+    list.appendChild(box);
+    return;
+  }
+
+  for (const r of rooms) list.appendChild(roomCard(r));
+}
+
+function roomCard(r){
+  const card = el("div", "card");
+  const now = isFreeNow(r);
+  const photos = Array.isArray(r.photos) ? r.photos : [];
+
+  if (photos.length){
+    const cover = el("div", "cover");
+    const img = document.createElement("img");
+    img.src = photoUrl(photos[0]);
+    img.alt = "";
+    img.loading = "lazy";
+    cover.appendChild(img);
+    card.appendChild(cover);
+  }
+
+  const head = el("div", "head");
+  const tag = el("div", "tag" + (now ? "" : " soon"));
+  tag.appendChild(document.createTextNode(String(r.room_name ?? "?").slice(0, 3)));
+  tag.appendChild(el("small", null, r.sqm ? `${r.sqm} ${t("sqm")}` : t("room")));
+  head.appendChild(tag);
+
+  const grow = el("div", "grow");
+  grow.appendChild(el("h3", null, r.building_name ?? ""));
+  if (r.building_address) grow.appendChild(el("div", "small muted", r.building_address));
+
+  const facts = el("div", "facts");
+  facts.appendChild(el("span", "pill" + (now ? "" : " soon"),
+    now ? t("freeNow") : `${t("freeFrom")} ${fmtDate(r.available_from)}`));
+  const m = money(r.rent);
+  if (m) facts.appendChild(el("span", "small num", `${m} ${t("perMonth")} · ${t("warm")}`));
+  grow.appendChild(facts);
+  head.appendChild(grow);
+  card.appendChild(head);
+
+  if (r.description) card.appendChild(el("p", "small muted", r.description));
+
+  if (photos.length > 1){
+    const shots = el("div", "shots");
+    for (const p of photos.slice(1, 4)){
+      const fig = el("figure");
+      const im = document.createElement("img");
+      im.src = photoUrl(p);
+      im.alt = "";
+      im.loading = "lazy";
+      fig.appendChild(im);
+      shots.appendChild(fig);
+    }
+    card.appendChild(shots);
+  }
+
+  const ask = el("button", "btn", t("ask"));
+  ask.type = "button";
+  ask.onclick = () => openForm(r);
+  card.appendChild(ask);
+  return card;
+}
+
+function openForm(room){
+  const sheet = $("#sheet"), scrim = $("#scrim");
+  sheet.replaceChildren();
+
+  const bar = el("div", "sheet-bar");
+  bar.appendChild(el("h2", null,
+    room ? `${t("reqFor")} · ${t("room")} ${room.room_name}` : t("waitlist")));
+  const x = el("button", "langbtn", t("close"));
+  x.type = "button";
+  x.onclick = close;
+  bar.appendChild(x);
+  sheet.appendChild(bar);
+
+  if (room){
+    sheet.appendChild(el("p", "small muted",
+      `${room.building_name} · ${isFreeNow(room) ? t("freeNow") : t("freeFrom") + " " + fmtDate(room.available_from)}`));
+  }
+
+  const field = (labelText, node, hint) => {
+    sheet.appendChild(el("label", null, labelText));
+    sheet.appendChild(node);
+    if (hint) sheet.appendChild(el("div", "tiny", hint));
+    return node;
+  };
+  const input = (type, value) => {
+    const n = document.createElement("input");
+    n.type = type;
+    if (value) n.value = value;
+    return n;
+  };
+
+  const name = field(t("yourName"), input("text"));
+  const mail = field(t("email"), input("email"));
+  const tel = field(t("phone"), input("tel"));
+  const when = field(t("moveIn"), input("date", room && !isFreeNow(room) ? room.available_from : ""));
+  const about = field(t("about"), document.createElement("textarea"), t("aboutHint"));
+
+  const msg = el("div", "small");
+  sheet.appendChild(msg);
+
+  const send = el("button", "btn", t("send"));
+  send.type = "button";
+  send.onclick = async () => {
+    if (!name.value.trim() || !mail.value.trim()){
+      msg.className = "small err";
+      msg.textContent = t("needName");
+      return;
+    }
+    send.disabled = true;
+    send.textContent = t("sending");
+    msg.textContent = "";
+
+    const { error } = await supabase.from("requests").insert({
+      room_id: room ? room.id : null,
+      building_id: room ? room.building_id : null,
+      name: name.value.trim(),
+      email: mail.value.trim(),
+      phone: tel.value.trim(),
+      move_in: when.value || null,
+      about: about.value.trim(),
+      status: "new"
+    });
+
+    if (error){
+      msg.className = "small err";
+      msg.textContent = t("failed");
+      send.disabled = false;
+      send.textContent = t("send");
+      return;
+    }
+
+    sheet.replaceChildren();
+    const done = el("div", "state ok");
+    done.appendChild(el("p", null, t("sent")));
+    const b = el("button", "btn ghost", t("close"));
+    b.type = "button";
+    b.onclick = close;
+    done.appendChild(b);
+    sheet.appendChild(done);
+  };
+  sheet.appendChild(send);
+
+  sheet.classList.add("open");
+  scrim.classList.add("open");
+  sheet.scrollTop = 0;
+  scrim.onclick = close;
+
+  function close(){
+    sheet.classList.remove("open");
+    scrim.classList.remove("open");
+    sheet.replaceChildren();
+  }
+}
+
+function paint(){
+  document.documentElement.lang = lang;
+  $("#brand").textContent = t("brand");
+  $("#lede-h").textContent = t("ledeH");
+  $("#lede-p").textContent = t("ledeP");
+  $("#lang").textContent = lang === "de" ? "EN" : "DE";
+  $("#foot").textContent = t("foot");
+  const ll = $("#legal-link");
+  ll.textContent = LEGAL[lang].link;
+  ll.onclick = () => { showLegal = true; location.hash = "datenschutz"; paint(); renderLegal(); };
+  document.title = `${t("brand")} — Kleve`;
+}
+
+$("#lang").onclick = () => {
+  lang = lang === "de" ? "en" : "de";
+  localStorage.setItem("listing.lang", lang);
+  paint();
+  load();
+};
+
+paint();
+load();
+</script>
+</body>
+</html>
